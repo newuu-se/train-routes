@@ -9,7 +9,6 @@ format for nodes, links and trains. `oct-2026/columns.txt` describes the columns
 
 | Where | Route | Nodes / links | Notes |
 |---|---|---|---|
-| root: `nodesFile_real_data.dat`, `linksFile_real_data.dat` | Tashkent–Khodjikent, 75.06 km | 1,503 / 1,502, 34–66 m apart | Built from a recorded trip (Jul 2026). The speed column is the recorded speed per link (1.42–21.16 m/s), not legal limits. |
 | `oct-2026/` | the same recording | 1,503 / 1,502 | `nodesFile.dat` and `linksFile.dat` are identical to the root files. The folder adds trains files and a nodes file with the 24 stations marked. |
 | `tash-khodji/netrainsim_v2/` | Tashkent–Khodjikent, 74.89 km (node 1 → 1499) | 1,500 / 1,499, 50 m apart | Speed limits in zones of 40, 60, 70 and 80 km/h. The RL training currently uses this dataset. |
 | `Forward_Trip_Real/` | Tashkent–Khodjikent, 75.06 km, the forward recording | 1,503 / 1,502 | The same five files as `oct-2026/` with identical content: `columns.txt`, both nodes files, `linksFile.dat` and `trainsFile.dat`. |
