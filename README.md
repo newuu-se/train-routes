@@ -19,9 +19,8 @@ ER9E electric multiple unit, **295 t**:
 - 3 motor cars of 1,213 kW and 60 t each;
 - 3 trailers, 2 of 39 t and 1 of 37 t.
 
-Every trains file uses 295 t (since 2 Dec 2026), except
-`tash-khodji/netrainsim_v2/trainsFile_rl.dat`, which still has the old 373 t train (the two
-39 t trailers at 78 t).
+Every trains file uses 295 t (since 2 Dec 2026). Before that, the two 39 t trailers were
+78 t, for 373 t in all.
 
 ## Which files ERL uses
 
@@ -78,19 +77,8 @@ On the return trip, the grade × distance sums to −153 m, while the recorded a
 | `trainsFile.dat` | 295 t train, node 1 → 1499 | RL training, forward (`TRAIN_FILE`) |
 | `trainsFile_return.dat` | 295 t train, 1499 → 1 | RL training, return (`TRAIN_RETURN_FILE`) |
 | `linksFile_v2_fixed_speed.dat` | The same links before smoothing: speed zones, but grade spikes from −12.39 % to +16.97 % | — (replaced by `_clean`) |
-| `linksFile_v2_fixed.dat` | v2 links with one speed, 19.4 m/s, everywhere | Input of `set_speed.py` |
-| `set_speed.py` | Writes the speed-limit zones into `linksFile_v2_fixed_speed.dat` | — |
+| `set_speed.py` | Wrote the speed-limit zones into `linksFile_v2_fixed_speed.dat`. Its input, `linksFile_v2_fixed.dat` (one speed everywhere), is no longer in this repo | — |
 | `nodesFile_v2_fixed.dat` | v2 nodes with 12 older station marks (nodes 1, 62, 136, 208, 410, 484, 670, 786, 872, 1018, 1172, 1499) | — (replaced by `nodesFile_24_stations.dat`) |
-| `trainsFile_rl.dat` | The old 373 t train, node 1 → 1499 | Older ERL code only |
-| `ER9E trains (UZB train) v2.csv` | The train's specification | Reference |
-| `linksFile_v2.csv.old.csv`, `nodesFile_v2.csv.old.csv` | Older CSV versions of the v2 files | — |
-
-### `tash-khodji/`
-
-| File | What it is | Used by |
-|---|---|---|
-| `coordinates.csv` | Point coordinates along the route | — |
-| `data.csv` | Grade, curvature and speed limit per point | — |
 
 ## Using these files from ERL
 
