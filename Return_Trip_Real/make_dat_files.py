@@ -7,13 +7,13 @@ travelled) and writes, next to this script:
                     nodes are terminals
     nodesFile_24station.dat
                     the same nodes with the stations where the train stopped also marked as
-                    terminals (dwell 0 s, as in ../Forward_trip_Real/nodesFile_24station.dat)
+                    terminals (dwell 0 s, as in ../Forward_Trip_Real/nodesFile_24station.dat)
     linksFile.dat   link i joins node i and node i + 1 and takes row i + 1's values: segment
                     distance (m), recorded speed (km/h / 3.6 = m/s), grade (%) and curvature (%)
-    trainsFile.dat  the 295 t ER9E train of ../Forward_trip_Real/trainsFile.dat, running from
+    trainsFile.dat  the 295 t ER9E train of ../Forward_Trip_Real/trainsFile.dat, running from
                     node 1 (Khodjikent) to the last node (Tashkent)
 
-These are the same rules as the forward files in ../Forward_trip_Real/: there, node i is row i of
+These are the same rules as the forward files in ../Forward_Trip_Real/: there, node i is row i of
 the forward recording and link i has row i + 1's values (checked on its first rows). Grade and
 curvature are written as recorded, without smoothing, as in the forward file. Nodes are numbered
 in the order of travel, so the grade is already signed for the direction the train runs.
@@ -35,7 +35,7 @@ import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "..", "log-return-part.csv")
-TRAIN_SRC = os.path.join(HERE, "..", "Forward_trip_Real", "trainsFile.dat")
+TRAIN_SRC = os.path.join(HERE, "..", "Forward_Trip_Real", "trainsFile.dat")
 UTM_ZONE = 42  # northern hemisphere; the forward nodes use the same zone
 STOP_KMH = 8.0  # a stretch averaging less than this is a stop (the data has a gap 4.5-11.0)
 
