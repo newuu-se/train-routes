@@ -1,7 +1,10 @@
-# train-routes
+# uzrail-route-data
 
-Route and train data for the NeTrainSim simulator and the reinforcement-learning code in
-[newuu-se/ERL](https://github.com/newuu-se/ERL). The files use NeTrainSim's own `.dat`
+Route, train and timetable data for railway lines in Uzbekistan, starting with Tashkent–Khodjikent.
+It is used by [uzrail-interactive-simulator](https://github.com/newuu-se/uzrail-interactive-simulator),
+the ERL reinforcement-learning code in
+[rail-energy-saving-rl-model](https://github.com/newuu-se/rail-energy-saving-rl-model) and
+[erl-inference-server](https://github.com/newuu-se/erl-inference-server). The files use NeTrainSim's own `.dat`
 format for nodes, links and trains. `Forward_Trip_Real/columns.txt` describes the columns.
 Speeds in `.dat` files are in m/s.
 
@@ -15,7 +18,7 @@ Speeds in `.dat` files are in m/s.
 
 ## Releases
 
-`tash-khodji/release/` holds the route that [newuu-se/erl-inference-server](https://github.com/newuu-se/erl-inference-server)
+`tash-khodji/release/` holds the route that [erl-inference-server](https://github.com/newuu-se/erl-inference-server)
 downloads at Docker build time, as `tash-khodji.tar.gz` from the GitHub Release `v<VERSION>`:
 
 ```
@@ -139,12 +142,12 @@ Clone this repo next to the ERL checkout and put the full paths of the files abo
 ERL's `.env` (see `.envexample`), for example:
 
 ```
-NODE_FILE="/path/to/train-routes/tash-khodji/netrainsim_v2/nodesFile_24_stations.dat"
-LINK_FILE="/path/to/train-routes/tash-khodji/netrainsim_v2/linksFile_v2_clean.dat"
-TRAIN_FILE="/path/to/train-routes/tash-khodji/netrainsim_v2/trainsFile.dat"
-TRAIN_RETURN_FILE="/path/to/train-routes/tash-khodji/netrainsim_v2/trainsFile_return.dat"
-DRIVER_NODE_FILE="/path/to/train-routes/Forward_Trip_Real/nodesFile_24station.dat"
-DRIVER_LINK_FILE="/path/to/train-routes/Forward_Trip_Real/linksFile.dat"
-DRIVER_TRAIN_FILE="/path/to/train-routes/Forward_Trip_Real/trainsFile.dat"
-REAL_SPEED_LINK_FILE="/path/to/train-routes/Forward_Trip_Real/linksFile.dat"
+NODE_FILE="/path/to/uzrail-route-data/tash-khodji/netrainsim_v2/nodesFile_24_stations.dat"
+LINK_FILE="/path/to/uzrail-route-data/tash-khodji/netrainsim_v2/linksFile_v2_clean.dat"
+TRAIN_FILE="/path/to/uzrail-route-data/tash-khodji/netrainsim_v2/trainsFile.dat"
+TRAIN_RETURN_FILE="/path/to/uzrail-route-data/tash-khodji/netrainsim_v2/trainsFile_return.dat"
+DRIVER_NODE_FILE="/path/to/uzrail-route-data/Forward_Trip_Real/nodesFile_24station.dat"
+DRIVER_LINK_FILE="/path/to/uzrail-route-data/Forward_Trip_Real/linksFile.dat"
+DRIVER_TRAIN_FILE="/path/to/uzrail-route-data/Forward_Trip_Real/trainsFile.dat"
+REAL_SPEED_LINK_FILE="/path/to/uzrail-route-data/Forward_Trip_Real/linksFile.dat"
 ```
