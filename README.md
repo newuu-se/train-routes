@@ -13,6 +13,36 @@ Speeds in `.dat` files are in m/s.
 | `Forward_Trip_Real/` | Tashkent–Khodjikent, 75.06 km, a recorded forward trip (Jul 2026) | 1,503 / 1,502, 34–66 m apart | The speed column is the recorded speed per link (1.42–21.16 m/s), not legal limits. |
 | `Return_Trip_Real/` | Khodjikent–Tashkent, 74.76 km, a recorded return trip (8 Jul 2026) | 1,498 / 1,497, about 50 m apart | Built by `Return_Trip_Real/make_dat_files.py` from the raw recording `log-return-part.csv`, which is not in this repo. The speed column is the recorded speed per link (1.16–22.71 m/s), not legal limits. |
 
+## Releases
+
+`tash-khodji/release/` holds the route that [newuu-se/erl-inference-server](https://github.com/newuu-se/erl-inference-server)
+downloads at Docker build time, as `tash-khodji.tar.gz` from the GitHub Release `v<VERSION>`:
+
+```
+tash-khodji/
+  nodes.dat            nodes file (-n)
+  links.dat            links file (-l)
+  trains_forward.dat   trains file, Tashkent → Khodjikent (-t)
+  trains_return.dat    trains file, Khodjikent → Tashkent (-t)
+  nodes_lonlat.csv     track geometry: node_id,lon,lat, one row per node in path order
+```
+
+The files are kept byte for byte (the trained policy depends on them; three use CRLF).
+`SHA256SUMS` lists them and pins their checksums, `VERSION` holds the release version, and
+`build.sh` and `check-archive.sh` build and check the archive.
+
+**Versioning:** a release is never edited. Any change in `tash-khodji/release/` needs a new
+`VERSION` (1.0.0 → 1.1.0 for new or changed data, 2.0.0 if the layout changes).
+
+**Cutting a release:**
+1. On a branch from `develop`, change the files, update `SHA256SUMS` (`sha256sum *.dat *.csv`)
+   and bump `VERSION`.
+2. Open a PR into `develop`, then from `develop` into `main`. The Checks workflow verifies the
+   checksums, builds the archive and checks it, and on PRs into `main` refuses changed files
+   without a new `VERSION`.
+3. Merging into `main` runs the Release workflow, which creates tag `v<VERSION>` and the release
+   with the archive and its sha256 in the notes.
+
 ## The train
 
 ER9E electric multiple unit, **295 t**:
