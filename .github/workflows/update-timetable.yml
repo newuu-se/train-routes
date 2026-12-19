@@ -1,15 +1,15 @@
 # Run by hand (Actions → Update timetable → Run workflow): downloads the timetable from
-# tashtrans.uz and compares it with develop. If it changed, opens (or updates) a PR into
-# develop with the new CSVs and the next minor VERSION; nothing is released until that is merged to main.
+# tashtrans.uz and compares it with develop. If it changed, commits the new CSVs and the next
+# minor VERSION to develop; nothing is released until develop is merged into main by a PR.
 name: Update timetable
 
 on: workflow_dispatch
 
+# Only to push the commit to develop.
 permissions:
   contents: write
-  pull-requests: write
 
-# Two runs at once would push to the same update branch.
+# Two runs at once would both try to push to develop.
 concurrency: update-timetable
 
 jobs:
@@ -44,7 +44,7 @@ jobs:
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             { echo "## The timetable changed"; echo '```diff'; git diff -- timetable/; echo '```'; } \
-              | tee -a "$GITHUB_STEP_SUMMARY" > "$RUNNER_TEMP/pr-body.md"
+              >> "$GITHUB_STEP_SUMMARY"
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -57,19 +57,11 @@ jobs:
             echo "$version" | awk -F. '{ print $1 "." $2 + 1 ".0" }' > timetable/VERSION
           fi
 
-      - name: Open or update the PR into develop
+      - name: Commit the new timetable to develop
         if: steps.compare.outputs.changed == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          version="$(cat timetable/VERSION)"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch -c timetable-update
-          git commit -qam "Update timetable from tashtrans.uz (timetable-v$version)"
-          # The branch only ever holds the latest download, so replacing it is safe.
-          git push --force origin timetable-update
-          if [ -z "$(gh pr list --head timetable-update --state open --json number -q '.[].number')" ]; then
-            gh pr create --base develop --head timetable-update \
-              --title "Update timetable to timetable-v$version" --body-file "$RUNNER_TEMP/pr-body.md"
-          fi
+          git commit -qam "Update timetable from tashtrans.uz (timetable-v$(cat timetable/VERSION))"
+          git push origin HEAD:develop
+          echo "Committed to develop. To publish, open a PR from develop into main." >> "$GITHUB_STEP_SUMMARY"

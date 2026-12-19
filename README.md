@@ -62,9 +62,9 @@ The site lists "о.п. Аранчи" before "ст. Аранчи" in both directi
 
 **Updating:** run Actions → *Update timetable* → *Run workflow*. It downloads the page and
 compares it with `develop`. With no change it says so in the run summary; otherwise it shows the
-diff and opens (or updates) a PR into `develop` from `timetable-update` with the next minor
-`VERSION`. Merging `develop` into `main` publishes `timetable-v<VERSION>`; the same versioning
-rule as the route applies.
+diff and commits the new CSVs with the next minor `VERSION` to `develop`. A PR from `develop`
+into `main` then publishes `timetable-v<VERSION>` when merged; the same versioning rule as the
+route applies.
 
 ## The train
 
