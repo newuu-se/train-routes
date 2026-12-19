@@ -1,0 +1,2 @@
+# Release files ship byte for byte (three of them use CRLF), so Git must never convert their line endings.
+tash-khodji/release/* -text

@@ -1,0 +1,65 @@
+# Publishes release v<VERSION> with tash-khodji.tar.gz when main gets a VERSION that has no tag yet.
+# Pushes to main that keep the current VERSION (README edits, for example) publish nothing.
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+# Two quick merges must not both try to create the same release.
+concurrency: release
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository with full history and tags
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Decide whether VERSION is new
+        id: version
+        run: |
+          version="$(cat tash-khodji/release/VERSION)"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/v$version" > /dev/null; then
+            # Already released: main must still hold exactly what that release was built from.
+            git diff --quiet "v$version" HEAD -- tash-khodji/release/ \
+              || { echo "::error::Release files differ from v$version: bump tash-khodji/release/VERSION"; exit 1; }
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Verify checksums and build tash-khodji.tar.gz
+        if: steps.version.outputs.new == 'true'
+        run: tash-khodji/release/build.sh
+
+      - name: Check the archive contents
+        if: steps.version.outputs.new == 'true'
+        run: tash-khodji/release/check-archive.sh
+
+      - name: Create the release and upload the archive
+        if: steps.version.outputs.new == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          {
+            echo "NeTrainSim route files for Tashkent–Khodjikent."
+            echo
+            echo "Download: https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/tash-khodji.tar.gz"
+            echo
+            echo "sha256 of tash-khodji.tar.gz: \`$(sha256sum tash-khodji.tar.gz | cut -d' ' -f1)\`"
+            echo
+            echo "Files in tash-khodji/ (sha256):"
+            echo '```'
+            cat tash-khodji/release/SHA256SUMS
+            echo '```'
+          } > notes.md
+          gh release create "$TAG" tash-khodji.tar.gz \
+            --target "$GITHUB_SHA" --title "Tashkent–Khodjikent route $TAG" --notes-file notes.md
