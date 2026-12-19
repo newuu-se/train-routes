@@ -1,4 +1,4 @@
-# Checks the release files on every PR into develop or main and on every push to develop,
+# Checks the release folders on every PR into develop or main and on every push to develop,
 # so nothing reaches main (where releases are made) without passing them.
 name: Checks
 
@@ -23,14 +23,22 @@ jobs:
       - name: Check the archive contents
         run: tash-khodji/release/check-archive.sh
 
-      # Releases are never edited: changed release files must come with a VERSION that has no tag yet.
       - name: Check that changed release files have a new version
         if: github.event_name == 'pull_request' && github.base_ref == 'main'
-        run: |
-          version="$(cat tash-khodji/release/VERSION)"
-          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::VERSION '$version' is not X.Y.Z"; exit 1; }
-          if ! git diff --quiet "origin/main...HEAD" -- tash-khodji/release/ \
-             && git rev-parse -q --verify "refs/tags/v$version" > /dev/null; then
-            echo "::error::Release files changed but v$version already exists: bump tash-khodji/release/VERSION"
-            exit 1
-          fi
+        run: .github/scripts/check-version-bump.sh tash-khodji/release v
+
+  timetable-files:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository with full history and tags
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # validate.py uses only the standard library, so the runner's Python is enough.
+      - name: Check the timetable CSVs
+        run: python3 timetable/validate.py
+
+      - name: Check that a changed timetable has a new version
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        run: .github/scripts/check-version-bump.sh timetable timetable-v

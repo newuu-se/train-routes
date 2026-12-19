@@ -1,0 +1,67 @@
+# Run by hand (Actions → Update timetable → Run workflow): downloads the timetable from
+# tashtrans.uz and compares it with develop. If it changed, commits the new CSVs and the next
+# minor VERSION to develop; nothing is released until develop is merged into main by a PR.
+name: Update timetable
+
+on: workflow_dispatch
+
+# Only to push the commit to develop.
+permissions:
+  contents: write
+
+# Two runs at once would both try to push to develop.
+concurrency: update-timetable
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out develop with full history and tags
+        uses: actions/checkout@v4
+        with:
+          ref: develop
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install lxml
+        run: pip install -r timetable/requirements.txt
+
+      - name: Download the timetable from tashtrans.uz
+        run: python timetable/fetch.py
+
+      - name: Check the downloaded timetable
+        run: python timetable/validate.py
+
+      - name: Compare with develop
+        id: compare
+        run: |
+          if git diff --quiet -- timetable/; then
+            echo "No change: the timetable on tashtrans.uz matches develop." >> "$GITHUB_STEP_SUMMARY"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            { echo "## The timetable changed"; echo '```diff'; git diff -- timetable/; echo '```'; } \
+              >> "$GITHUB_STEP_SUMMARY"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Bump only if the current VERSION is already released; an unreleased bump on develop is reused.
+      - name: Bump the minor version
+        if: steps.compare.outputs.changed == 'true'
+        run: |
+          version="$(cat timetable/VERSION)"
+          if git rev-parse -q --verify "refs/tags/timetable-v$version" > /dev/null; then
+            echo "$version" | awk -F. '{ print $1 "." $2 + 1 ".0" }' > timetable/VERSION
+          fi
+
+      - name: Commit the new timetable to develop
+        if: steps.compare.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qam "Update timetable from tashtrans.uz (timetable-v$(cat timetable/VERSION))"
+          git push origin HEAD:develop
+          echo "Committed to develop. To publish, open a PR from develop into main." >> "$GITHUB_STEP_SUMMARY"
