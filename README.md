@@ -1,12 +1,14 @@
-# uzrail-route-data
+# UzRail Route Data
 
-Route, train and timetable data for railway lines in Uzbekistan, starting with Tashkent–Khodjikent.
-It is used by [uzrail-interactive-simulator](https://github.com/newuu-se/uzrail-interactive-simulator),
-the ERL reinforcement-learning code in
-[rail-energy-saving-rl-model](https://github.com/newuu-se/rail-energy-saving-rl-model) and
-[erl-inference-server](https://github.com/newuu-se/erl-inference-server). The files use NeTrainSim's own `.dat`
-format for nodes, links and trains. `Forward_Trip_Real/columns.txt` describes the columns.
-Speeds in `.dat` files are in m/s.
+Route and timetable data for railway lines in Uzbekistan, ready for a train simulator: track nodes and links, train definitions, real track geometry and published timetables, released as versioned GitHub Releases. It starts with the Tashkent–Khodjikent line.
+
+Used by:
+- [UzRailSim-Interactive](https://github.com/newuu-se/uzrail-interactive-simulator), the simulator these files configure;
+- [rail-energy-saving-rl-model](https://github.com/newuu-se/rail-energy-saving-rl-model) (ERL), which trains the RL policy on them;
+- [erl-inference-server](https://github.com/newuu-se/erl-inference-server), which downloads the route release at Docker build time.
+
+The route files use NeTrainSim's own `.dat` format for nodes, links and trains;
+`Forward_Trip_Real/columns.txt` describes the columns. Speeds in `.dat` files are in m/s.
 
 ## Datasets
 
