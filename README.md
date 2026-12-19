@@ -43,6 +43,29 @@ The files are kept byte for byte (the trained policy depends on them; three use 
 3. Merging into `main` runs the Release workflow, which creates tag `v<VERSION>` and the release
    with the archive and its sha256 in the notes.
 
+## Timetable
+
+`timetable/` holds the timetable of the Tashkent (Южный вокзал) – Khodjikent suburban trains,
+taken from the HTML table on
+[tashtrans.uz](https://tashtrans.uz/raspisanie-prigorodnih-elektropoezdov-tashkenta/) (© tashtrans.uz).
+It is released separately from the route, as `forward.csv` and `return.csv` under tags
+`timetable-v<VERSION>`:
+
+| File | What it is |
+|---|---|
+| `forward.csv`, `return.csv` | `station,<train numbers…>`: one row per stop in travel order, times HH:MM |
+| `fetch.py` | Downloads the page and writes the two CSVs (needs `requirements.txt`) |
+| `validate.py` | Checks the CSVs: terminals, stops, times increasing per train |
+| `VERSION` | Timetable release version |
+
+The site lists "о.п. Аранчи" before "ст. Аранчи" in both directions; the CSVs keep it as published.
+
+**Updating:** run Actions → *Update timetable* → *Run workflow*. It downloads the page and
+compares it with `develop`. With no change it says so in the run summary; otherwise it shows the
+diff and opens (or updates) a PR into `develop` from `timetable-update` with the next minor
+`VERSION`. Merging `develop` into `main` publishes `timetable-v<VERSION>`; the same versioning
+rule as the route applies.
+
 ## The train
 
 ER9E electric multiple unit, **295 t**:
